@@ -26,6 +26,32 @@ public class PersonMapperTest {
         assertContains(first, "eventName='Viewed'");
         assertContains(first, "description='First event'");
         assertContains(first, "IP='192.0.2.1'");
+        assertShortRowsRejected(rows.get(0), rows.get(1));
+    }
+
+    private static void assertShortRowsRejected(String[] header, String[] validRow) {
+        for (int columns = 0; columns < 9; columns++) {
+            for (int csvRow = 2; csvRow <= 3; csvRow++) {
+                String[] shortRow = new String[columns];
+                Arrays.fill(shortRow, "synthetic");
+                List<String[]> input = csvRow == 2
+                        ? Arrays.asList(header, shortRow)
+                        : Arrays.asList(header, validRow, shortRow);
+
+                try {
+                    PersonMapper.fromRows(input);
+                } catch (IllegalArgumentException expected) {
+                    String message = "Expected at least 9 columns in CSV row " + csvRow;
+                    if (!message.equals(expected.getMessage())) {
+                        throw new AssertionError(
+                                "expected " + message + ", but got " + expected.getMessage());
+                    }
+                    continue;
+                }
+                throw new AssertionError(
+                        "expected rejection for " + columns + " columns in CSV row " + csvRow);
+            }
+        }
     }
 
     private static void assertContains(String value, String expected) {
