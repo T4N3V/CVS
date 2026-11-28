@@ -73,15 +73,27 @@ These commands describe the entry point, but a successful conversion of the incl
 
 ## Input and output
 
-The constructor call in `Main.java` expects at least seven fields in this order:
+The checked-in sample header has **nine semicolon-separated columns**, while
+`Main.java` passes only positions 0 through 6 to the seven-argument
+`Person` constructor. The current positional mapping is:
 
-1. date;
-2. full name;
-3. event context;
-4. component;
-5. event name;
-6. description;
-7. IP address.
+| Position | Checked-in header label | Current `Person` field |
+| ---: | --- | --- |
+| 0 | date | `date` |
+| 1 | time | `fullName` |
+| 2 | name | `eventContext` |
+| 3 | unlabeled | `component` |
+| 4 | event | `eventName` |
+| 5 | component | `description` |
+| 6 | event | `IP` |
+| 7 | description | ignored |
+| 8 | IP | ignored |
+
+The labels above are normalized English descriptions of the checked-in header;
+they do not redefine the file format. This table shows why simply fixing the
+delimiter would still produce shifted fields: time would be stored as a name,
+the actual IP column would be ignored, and the intermediate values would not
+match the `Person` field names.
 
 The intended output is one `Person.toString()` line per parsed object.
 
@@ -90,6 +102,9 @@ Do not treat the checked-in `records.txt` as reproducible output from the curren
 ## Current limitations
 
 - `Logs_moodle.csv` is semicolon-delimited, while `new CSVReader(...)` uses OpenCSV's default comma separator. The current code therefore cannot reliably read the included sample.
+- The source maps seven positions from a nine-column sample into fields with
+  different meanings; correcting the delimiter alone would not correct the
+  record mapping.
 - Input and output paths are hard-coded to one Windows user directory.
 - The inner column loop creates the same `Person` once for every column in a row, producing duplicate output if parsing succeeds.
 - The writer and reader are not managed with try-with-resources, and the writer is not explicitly closed.
@@ -134,3 +149,4 @@ Code changes are intentionally outside this documentation update. Separate pull 
 ## License
 
 No license file is currently included.
+
