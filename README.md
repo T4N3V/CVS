@@ -120,16 +120,26 @@ The checked-in sample files contain names and IP addresses. Treat them as potent
 
 ## Testing
 
-No automated tests are present. A future focused test suite should use synthetic temporary files and cover:
+The default branch and this documentation draft have no automated tests.
+[Draft PR #2](https://github.com/T4N3V/CVS/pull/2) proposes one record per data
+row, a nine-column positional mapper, and a focused test. It remains unmerged.
 
-- semicolon-separated input;
-- header removal;
-- one output object per input row;
-- malformed or short rows;
-- Unicode text;
-- output-file creation and resource cleanup.
+To try the mapper test, use the code draft rather than `main`:
 
-No test execution is claimed for this documentation-only change.
+```bash
+git clone --branch codex/fix-duplicate-csv-records https://github.com/T4N3V/CVS.git CVS-mapper-review
+cd CVS-mapper-review
+javac Person.java PersonMapper.java PersonMapperTest.java
+java PersonMapperTest
+```
+
+These are the commands used by the draft's JDK 11 workflow after checkout.
+The test uses synthetic rows in memory, so it needs neither OpenCSV nor the
+checked-in sample files. It checks the number of output records, mapped fields,
+and rejection of short rows with the expected row number. It does not run
+`Main` or check CSV parsing, character encoding, or output-file handling.
+The delimiter mismatch and hard-coded paths still prevent a normal end-to-end
+run of the included sample.
 
 ## Screenshot
 
@@ -142,9 +152,8 @@ Code changes are intentionally outside this documentation update. Separate pull 
 1. add a build file with pinned dependencies;
 2. accept input and output paths as arguments;
 3. configure the semicolon delimiter;
-4. remove the duplicate-add loop;
-5. add synthetic fixtures and automated tests;
-6. review or replace the checked-in data containing names and IP addresses.
+4. add end-to-end tests using synthetic CSV and temporary output files;
+5. review or replace the checked-in data containing names and IP addresses.
 
 ## License
 
